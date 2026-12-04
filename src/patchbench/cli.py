@@ -29,7 +29,11 @@ def make_executor(name: str) -> Executor:
             "note: the local executor is not a sandbox; use it for trusted fixtures only", err=True
         )
         return LocalExecutor()
-    raise typer.BadParameter("executor must be 'local'")
+    if name == "docker":
+        from patchbench.docker_executor import DockerExecutor
+
+        return DockerExecutor()
+    raise typer.BadParameter("executor must be 'local' or 'docker'")
 
 
 @app.command()
@@ -42,7 +46,7 @@ def version() -> None:
 def run(
     task_dir: Annotated[Path, typer.Argument(help="Task folder containing task.json.")],
     submission: Annotated[str, typer.Argument(help="Submission name or path to a .patch file.")],
-    executor: Annotated[str, typer.Option(help="local")] = "local",
+    executor: Annotated[str, typer.Option(help="local or docker")] = "local",
     timeout: Annotated[float, typer.Option(min=1)] = 60.0,
     json_out: Annotated[
         bool, typer.Option("--json", help="Print the full result as JSON.")
@@ -71,7 +75,7 @@ def run(
 @app.command()
 def bench(
     fixtures: Annotated[Path, typer.Argument(help="Folder of fixture tasks.")],
-    executor: Annotated[str, typer.Option(help="local")] = "local",
+    executor: Annotated[str, typer.Option(help="local or docker")] = "local",
     timeout: Annotated[float, typer.Option(min=1)] = 20.0,
     json_out: Annotated[Path | None, typer.Option("--json", help="Write all results here.")] = None,
 ) -> None:
@@ -79,7 +83,12 @@ def bench(
     if not fixtures.is_dir():
         typer.echo(f"error: not a directory: {fixtures}", err=True)
         raise typer.Exit(EXIT_ERROR)
-    rows = run_bench(fixtures, make_executor(executor), timeout=timeout)
+    try:
+        chosen = make_executor(executor)
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_ERROR) from exc
+    rows = run_bench(fixtures, chosen, timeout=timeout)
     typer.echo(f"{'task':<18} {'submission':<12} {'expected':<13} {'actual':<13} {'time':>6}")
     for row in rows:
         r = row.result

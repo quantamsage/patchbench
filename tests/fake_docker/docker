@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# A stand-in for the docker CLI, for tests on machines without Docker. For
+# "run" it executes the container command directly on the host, with the
+# /task mount and /tmp/work mapped to host folders. It provides NO isolation;
+# the real sandbox is tested by the tests marked "docker" in CI.
+set -euo pipefail
+if [ "$1" = "rm" ]; then exit 0; fi
+[ "$1" = "run" ] || { echo "fake docker: unsupported command $1" >&2; exit 2; }
+shift
+volume=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --volume) volume="$2"; shift 2 ;;
+    --rm|--read-only) shift ;;
+    --*) shift 2 ;;
+    *) break ;;
+  esac
+done
+image="$1"; shift
+host_task="${volume%%:/task:ro}"
+work="$(mktemp -d)"
+cmd="$3"
+cmd="${cmd//\/task/$host_task}"
+cmd="${cmd//\/tmp\/work/$work}"
+script="$(mktemp)"
+sed -e "s#/task/#$host_task/#g" -e "s#/tmp/work#$work#g" "$host_task/run.sh" > "$script"
+cmd="${cmd//bash $host_task\/run.sh/bash $script}"
+echo "fake docker running image $image" >&2
+exec bash -c "$cmd"

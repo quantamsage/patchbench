@@ -167,3 +167,20 @@ def test_version() -> None:
     import patchbench
 
     assert runner.invoke(app, ["version"]).output.strip() == patchbench.__version__
+
+
+def test_cli_docker_executor_through_fake_docker(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = Path(__file__).parent / "fake_docker"
+    monkeypatch.setenv("PATH", f"{fake}:{os.environ['PATH']}")
+    result = runner.invoke(app, ["run", str(FIXTURES / "slugify"), "gold", "--executor", "docker"])
+    assert result.exit_code == 0, result.output
+    assert "resolved" in result.output
+
+
+def test_cli_bench_without_docker_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:
+    import shutil
+
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    result = runner.invoke(app, ["bench", str(FIXTURES), "--executor", "docker"])
+    assert result.exit_code == 2
+    assert "docker CLI" in result.output

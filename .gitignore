@@ -18,3 +18,4 @@ node_modules/
 web/dist/
 junit.xml
 coverage.xml
+junit-docker.xml

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint, types, tests, local bench (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: make lint
+      - name: Type check
+        run: make typecheck
+      - name: Test
+        run: python -m pytest --junitxml=junit.xml
+      - name: Test counts
+        if: always()
+        run: python scripts/test_counts.py junit.xml | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fixture bench (local executor)
+        run: python -m patchbench bench fixtures --timeout 20
+
+  docker:
+    name: Docker sandbox tests and bench
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Build sandbox image
+        run: docker build -t patchbench-runner:local -f docker/runner.Dockerfile docker
+      - name: Sandbox tests (real Docker)
+        run: python -m pytest -m docker --no-cov --junitxml=junit-docker.xml
+      - name: Test counts
+        if: always()
+        run: python scripts/test_counts.py junit-docker.xml | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fixture bench (Docker executor)
+        run: python -m patchbench bench fixtures --executor docker --timeout 20

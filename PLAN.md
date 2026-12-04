@@ -7,8 +7,7 @@ repository snapshot, an issue and the tests that define the fix) and a submitted
 whether the patch resolves the issue without breaking anything else, by running the repository's
 own tests in an isolated Docker container, and report per-test results and logs.
 
-The owner has authorized creating the public judie-paul/patchbench repository and delivering work
-through issues, branches and pull requests. Every number in the docs comes from a recorded command.
+Every number in the docs comes from a recorded command.
 
 Verdicts follow SWE-bench: a task is **resolved** when every FAIL_TO_PASS test passes and every
 PASS_TO_PASS test still passes; **partial** when every PASS_TO_PASS test passes and some but not
@@ -16,7 +15,7 @@ all FAIL_TO_PASS tests pass; otherwise **unresolved**, including a fix that brea
 passing tests (SWE-bench's RESOLVED_FULL, RESOLVED_PARTIAL and RESOLVED_NO). Patches that do not apply and runs
 that time out are distinct outcomes, not silent failures.
 
-## Milestone 1: evaluation core
+## Milestone 1: evaluation core (done)
 
 - Hatchling package, Python 3.11+, pydantic models for tasks, submissions and results.
 - A committed fixture set of small, verified tasks (real bug classes in tiny pure-Python
@@ -27,7 +26,7 @@ that time out are distinct outcomes, not silent failures.
 - Gate: every fixture's gold patch resolves it and its base fails; each broken submission gets
   the expected verdict.
 
-## Milestone 2: Docker sandbox
+## Milestone 2: Docker sandbox (implemented; real-Docker tests pending first CI run)
 
 - Runner image, Docker SDK executor: no network, memory/CPU/pids limits, non-root, read-only
   patches, hard timeout that kills the container, logs captured and container always removed.

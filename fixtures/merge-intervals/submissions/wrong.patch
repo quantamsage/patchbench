@@ -1,0 +1,10 @@
+diff --git a/intervals.py b/intervals.py
+index 745dda5..0aaea91 100644
+--- a/intervals.py
++++ b/intervals.py
+@@ -1,4 +1,4 @@
+-"""Merge overlapping closed intervals."""
++"""Merge overlapping closed intervals (sorted by start)."""
+ 
+ 
+ def merge(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:

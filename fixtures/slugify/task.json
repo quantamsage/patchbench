@@ -1,0 +1,13 @@
+{
+  "id": "slugify",
+  "problem_statement": "slugify() drops accented letters instead of transliterating them (\"Caf\u00e9\" gives \"caf-\") and leaves dashes at the start and end of the slug.",
+  "fail_to_pass": [
+    "tests/test_issue.py::test_accents_are_transliterated",
+    "tests/test_issue.py::test_no_leading_or_trailing_dashes"
+  ],
+  "pass_to_pass": [
+    "tests/test_slug.py::test_spaces_become_dashes",
+    "tests/test_slug.py::test_runs_of_punctuation_collapse"
+  ],
+  "gold_submission": "gold"
+}

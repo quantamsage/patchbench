@@ -1,0 +1,7 @@
+{
+  "empty": "unresolved",
+  "gold": "resolved",
+  "malformed": "patch_failed",
+  "regression": "unresolved",
+  "wrong": "unresolved"
+}

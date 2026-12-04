@@ -1,0 +1,14 @@
+diff --git a/money.py b/money.py
+index 8cee1b9..8b77c4d 100644
+--- a/money.py
++++ b/money.py
+@@ -1,5 +1,8 @@
+ """Money rounding for invoices."""
+ 
++from decimal import ROUND_HALF_UP, Decimal
++
+ 
+ def round_money(amount: str, places: int = 2) -> str:
+-    return f"{round(float(amount), places):.{places}f}"
++    quantum = Decimal(1).scaleb(-places)
++    return str(Decimal(amount).quantize(quantum, rounding=ROUND_HALF_UP))

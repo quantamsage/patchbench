@@ -1,0 +1,17 @@
+diff --git a/slug.py b/slug.py
+index a49f859..4580ef7 100644
+--- a/slug.py
++++ b/slug.py
+@@ -1,8 +1,10 @@
+ """URL slugs."""
+ 
+ import re
++import unicodedata
+ 
+ 
+ def slugify(text: str) -> str:
+-    lowered = text.lower()
+-    return re.sub(r"[^a-z0-9]+", "-", lowered)
++    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
++    lowered = ascii_text.lower()
++    return re.sub(r"[^a-z0-9]+", "-", lowered).strip("-")

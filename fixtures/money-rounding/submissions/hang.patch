@@ -1,0 +1,11 @@
+diff --git a/money.py b/money.py
+index 8cee1b9..ab3d19e 100644
+--- a/money.py
++++ b/money.py
+@@ -2,4 +2,5 @@
+ 
+ 
+ def round_money(amount: str, places: int = 2) -> str:
+-    return f"{round(float(amount), places):.{places}f}"
++    while True:  # never returns
++        pass

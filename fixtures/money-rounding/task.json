@@ -1,0 +1,12 @@
+{
+  "id": "money-rounding",
+  "problem_statement": "round_money() uses binary floats and Python's round-half-to-even, so \"2.675\" becomes \"2.67\" and \"0.125\" becomes \"0.12\". Invoices must round half up on exact decimal values.",
+  "fail_to_pass": [
+    "tests/test_issue.py::test_halves_round_up",
+    "tests/test_issue.py::test_no_binary_float_error"
+  ],
+  "pass_to_pass": [
+    "tests/test_money.py::test_whole_amounts_get_two_places"
+  ],
+  "gold_submission": "gold"
+}
